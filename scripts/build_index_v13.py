@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Assemble the V1.3 preview gate.
+"""Assemble the V1.4 preview gate.
 
 The existing AES-GCM ciphertext stays byte-for-byte the same, so the current
 passphrase still decrypts the V1.2 workbench. After a local decrypt, the gate
-inserts 素材运营中心 from data/materials.json. The passphrase is never read
-or written.
+inserts 素材运营中心 from data/materials.json. Counts are rendered from that
+snapshot; this script refuses the stale all-zero snapshot. The passphrase is
+never read or written.
 """
 
 from __future__ import annotations
@@ -32,28 +33,57 @@ FORBIDDEN = [
 
 def load_materials() -> dict:
     data = json.loads((ROOT / "data" / "materials.json").read_text(encoding="utf-8"))
+    if data.get("snapshot_id") == "materials-snapshot-20261208-1948":
+        raise SystemExit("refusing the stale 19:48 zero snapshot")
+    formal = data["formal_r00"]
+    cards = formal["cards"]
+    categories = formal["categories"]
+    if not isinstance(cards, list) or not cards:
+        raise SystemExit("formal cards missing")
+    if formal["card_count"] != len(cards):
+        raise SystemExit(f"card_count {formal['card_count']} != {len(cards)} cards")
+    if formal["category_count"] != len(categories):
+        raise SystemExit("category_count does not match categories")
+    grouped: dict[str, int] = {}
+    for card in cards:
+        grouped[card["category"]] = grouped.get(card["category"], 0) + 1
+    for cat in categories:
+        got = grouped.get(cat["id"], 0)
+        if got != cat["md_count"]:
+            raise SystemExit(f"category {cat['id']} md_count {cat['md_count']} != cards {got}")
+    phone = data["phone_inbox"]
+    if sum(phone["by_ext"].values()) != phone["file_total"]:
+        raise SystemExit("phone extensions do not sum to file_total")
+    health = data["sync_health"]
+    transfer_health = health["transfer_inbox"]
+    if transfer_health.get("status") == "ok" or transfer_health.get("freshness") == "fresh":
+        raise SystemExit("offline transfer must not be marked fresh")
+    if transfer_health.get("last_success"):
+        raise SystemExit("offline transfer must not claim a last success")
+    formal_health = health["formal_r00"]
+    if formal_health.get("status") != "ok" or formal_health.get("freshness") != "fresh":
+        raise SystemExit("formal R00 health is not fresh")
+    if not formal_health.get("last_success"):
+        raise SystemExit("formal R00 missing last success")
+    if health["process_zone"].get("status") == "offline" and data["counts"].get("pending_process_live") is not None:
+        raise SystemExit("offline process zone cannot publish a live pending count")
+    transfer = data["transfer_inbox_旁证"]
+    status = str(transfer.get("status", "")) + str(transfer.get("note", ""))
+    if "旁证" not in status:
+        raise SystemExit("transfer must be labeled 旁证")
     counts = data["counts"]
-    required_zeros = [
-        "butler_organized",
-        "today_new_r00_in",
-        "pending_sync",
-        "pending_process",
-        "extracted",
-        "knowledge_updated_today",
-        "tasks_assigned",
-        "outputs_completed",
-    ]
-    for key in required_zeros:
-        if counts[key] != 0:
-            raise SystemExit(f"materials count {key} must stay 0 for this snapshot, got {counts[key]!r}")
-    classified = counts["classified"]
-    for grade in ("S", "A", "B", "C"):
-        if classified[grade] != 0:
-            raise SystemExit(f"classification {grade} must stay 0")
-    if data["items"]:
-        raise SystemExit("do not invent material items")
-    if data["snapshot_time"] != "2026-12-08 19:48:00":
-        raise SystemExit("snapshot time does not match the supplied snapshot")
+    if counts["formal_r00_cards"] != formal["card_count"]:
+        raise SystemExit("counts.formal_r00_cards mismatch")
+    if counts["formal_categories"] != formal["category_count"]:
+        raise SystemExit("counts.formal_categories mismatch")
+    if counts["phone_inbox_files"] != phone["file_total"]:
+        raise SystemExit("counts.phone mismatch")
+    if counts["transfer_assigned_旁证"] != transfer["production_assigned"]:
+        raise SystemExit("counts.transfer mismatch")
+    if not isinstance(data["dedupe"].get("links"), list):
+        raise SystemExit("dedupe links must be a list")
+    if not data.get("preview_banner") or not data.get("snapshot_time") or not data.get("page_updated"):
+        raise SystemExit("banner, snapshot_time and page_updated are required")
     return data
 
 
@@ -69,11 +99,13 @@ def upgrade_block(materials: dict, script: str) -> str:
 
 def rewrite_gate(html: str, materials: dict, script: str) -> str:
     html = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", html, count=1, flags=re.S)
-    title = "丰匠 AI 经营工作台 · V1.3 预览入口"
+    token = str(materials["version_label"]).split()[0]
+    title = f"丰匠 AI 经营工作台 · {token} 预览入口"
     html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.S)
     subtitle = (
         f"{materials['version_label']} · 页面更新 {materials['page_updated']}（北京时间，UTC+8）"
         f"<br>素材数据 {materials['snapshot_time']}（北京时间，UTC+8）"
+        f"<br>{materials['preview_banner']}"
         "<br>请输入访问口令后查看。此页不会真实派单或控制系统。"
     )
     html = re.sub(r'<p class="sub">.*?</p>', f'<p class="sub">{subtitle}</p>', html, count=1, flags=re.S)
@@ -147,6 +179,7 @@ def write_version(materials: dict) -> None:
         "payload_ct_sha256: "
         + CT_SHA256
         + "\n"
+        "layout: 素材运营中心设计稿与工作台 V0.2 原型，仅版式；数量来自本快照\n"
         "gate: existing PBKDF2-SHA256 / AES-256-GCM ciphertext kept; module is inserted after local decrypt\n"
     )
     (ROOT / "VERSION.txt").write_text(text, encoding="utf-8")
