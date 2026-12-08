@@ -1,0 +1,149 @@
+{
+  "schema": "fjos.materials.snapshot.v1",
+  "version_label": "V1.3 脱敏预览（素材运营中心增量）",
+  "snapshot_id": "materials-snapshot-20261208-1948",
+  "snapshot_time": "2026-12-08 19:48:00",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "page_updated": "2026-12-08 20:00:00",
+  "preview_banner": "非正式看板。只能查看，不能真实派单，不能写正式库，不能开三锁。",
+  "nav_label": "素材运营中心",
+  "view_id": "materials",
+  "paths": ["中转收件箱", "处理区", "正式库"],
+  "counts": {
+    "butler_organized": 0,
+    "today_new_r00_in": 0,
+    "pending_sync": 0,
+    "pending_process": 0,
+    "extracted": 0,
+    "classified": {"S": 0, "A": 0, "B": 0, "C": 0},
+    "knowledge_updated_today": 0,
+    "tasks_assigned": 0,
+    "outputs_completed": 0
+  },
+  "fields": [
+    {
+      "key": "bot_status",
+      "label": "Bot 在线及运行状态",
+      "value": "已创建，最小闭环未验收，未宣布上线"
+    },
+    {
+      "key": "last_successful_night_run",
+      "label": "最后一次成功运行",
+      "value": "尚无成功运行"
+    },
+    {
+      "key": "last_transfer_receive_time",
+      "label": "最后一次素材接收",
+      "value": "2026-12-03 11:53:04（北京时间，UTC+8）",
+      "detail": "中转收件箱最后有效接收时间"
+    },
+    {
+      "key": "last_formal_kb_auto_write",
+      "label": "最后一次成功写入知识库",
+      "value": "无自动写入；正式卡仍为人工／另派",
+      "detail": "2026-12-01 人工写入 R00-20261201-01～04（非本闭环），不算本模块自动写入"
+    },
+    {
+      "key": "today_new_r00_in",
+      "label": "当日新增素材",
+      "value": "0",
+      "detail": "当日已赋 R00-IN 的条数。编号列表：尚无"
+    },
+    {
+      "key": "pending_sync",
+      "label": "等待同步素材",
+      "value": "0"
+    },
+    {
+      "key": "pending_process",
+      "label": "待处理素材",
+      "value": "0",
+      "detail": "处理区 pending 为 0。另有 skipped 历史约 161，不计入待处理，不计为已整理，不分级"
+    },
+    {
+      "key": "extracted_count",
+      "label": "已提取／已拆解",
+      "value": "0"
+    },
+    {
+      "key": "classified",
+      "label": "S/A/B/C 分类",
+      "value": "S 0 · A 0 · B 0 · C 0",
+      "detail": "尚无分类。不编造分类列表或素材条目"
+    },
+    {
+      "key": "butler_organized_count",
+      "label": "管家整理量",
+      "value": "0",
+      "detail": "正式库误落的微信件不得计为已入库或已整理"
+    },
+    {
+      "key": "knowledge_updated_today",
+      "label": "已更新知识",
+      "value": "无",
+      "detail": "处理区草稿与正式库误落件都不算正式库更新"
+    },
+    {
+      "key": "tasks_assigned",
+      "label": "已分配任务",
+      "value": "0"
+    },
+    {
+      "key": "outputs_completed",
+      "label": "已生成／已转化／已完成作品",
+      "value": "0",
+      "detail": "未发布，不得标已公开"
+    },
+    {
+      "key": "backlog",
+      "label": "历史积压",
+      "value": "尚无分级记录",
+      "detail": "skipped 历史约 161，未评估、未分级，不写成积压等级"
+    },
+    {
+      "key": "utilization",
+      "label": "素材实际利用率",
+      "value": "尚无分母",
+      "detail": "已转化成果 0，已登记 R00-IN 为 0"
+    },
+    {
+      "key": "resource_cost",
+      "label": "资源及积分消耗",
+      "value": "UNKNOWN",
+      "detail": "无核实账本或官方账单。不得把对话里的积分数字写成已核实余额"
+    },
+    {
+      "key": "automation",
+      "label": "夜间批次自动化",
+      "value": "尚未自动化，由总调度按点执行"
+    }
+  ],
+  "locks": {
+    "summary": "三锁仍关",
+    "items": [
+      {"name": "正式库写入", "state": "关"},
+      {"name": "自动适配", "state": "关"},
+      {"name": "允许写正式文件", "state": "关"},
+      {"name": "演练 dry_run", "state": "开", "note": "演练开着，不写正式库"}
+    ]
+  },
+  "blockers": [
+    {
+      "id": "wechat-landing-diverted",
+      "summary": "微信／笔记同步助手当前落到正式库，未进中转收件箱",
+      "evidence_time": "2026-12-08 19:47:27（北京时间，UTC+8）",
+      "transfer_inbox_new": 0,
+      "formal_lib_diverted_delta": 9,
+      "note": "这 9 件不得计为已入库或已整理。中转收件箱相对基线 012638 新增 0。正式库侧笔记同步助手相对同一基线增加 9。"
+    },
+    {
+      "id": "loop-unverified",
+      "summary": "接收→R00-IN→写中转→回读→回执 尚未实测通过"
+    }
+  ],
+  "need_human": [
+    "微信落点纠偏（另批；不改插件，除非另行授权）",
+    "首测素材投入管家聊天，或授权处理正式库误落件"
+  ],
+  "items": []
+}
