@@ -1,3 +1,6 @@
-V1.2 脱敏预览（加密入口）
-page_updated: 2026-12-07 19:50:16 Asia/Shanghai (UTC+8)
-gate_built: 2026-12-07 20:02:55 Asia/Shanghai (UTC+8)
+V1.3 脱敏预览（素材运营中心增量）
+page_updated: 2026-12-08 20:00:00 Asia/Shanghai (UTC+8)
+data_snapshot: 2026-12-08 19:48:00 Asia/Shanghai (UTC+8)
+snapshot_id: materials-snapshot-20261208-1948
+payload_ct_sha256: 137ba84b4ac48e0f147f4e4c9e904dfe119c3ab6b419b8dce6e84a40994af6da
+gate: existing PBKDF2-SHA256 / AES-256-GCM ciphertext kept; module is inserted after local decrypt
