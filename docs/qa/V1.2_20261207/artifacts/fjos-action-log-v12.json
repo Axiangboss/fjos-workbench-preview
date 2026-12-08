@@ -1,0 +1,158 @@
+{
+  "note": "V1.2 事件日志导出；页面按钮仍不直接 SendToAgent",
+  "updated": "2026-12-07T14:04:06.174Z",
+  "entries": [
+    {
+      "type": "decision_recorded",
+      "decision_id": "DEC-CINDY",
+      "choice": "B",
+      "by": "阿湘 t840u",
+      "effect": "decisions.json updated; follow-up tasks may be created",
+      "choice_text": "有条件批准隔离安装测试；先核验官方来源、安全环境、现有测试授权及安装条件；重点测试跨 Harness、跨电脑、Grok 外部派单、Codex 调用与任务接续；本轮先核验、未通过前不安装。",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "decision_recorded",
+      "decision_id": "DEC-T44",
+      "choice": "B",
+      "by": "阿湘 t840u",
+      "effect": "decisions.json updated; follow-up tasks may be created",
+      "choice_text": "优先将草稿及索引落至共享支持库；不得未经批准写入正式知识库。",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "decision_recorded",
+      "decision_id": "DEC-GIT",
+      "choice": "A",
+      "by": "阿湘 t840u",
+      "effect": "decisions.json updated; follow-up tasks may be created",
+      "choice_text": "暂缓合并；只读调查 ahead/behind、差异与冲突风险；不强制推送、不重置、不自动合并。",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "decision_recorded",
+      "decision_id": "DEC-SX",
+      "choice": "CHECK_FIRST",
+      "by": "阿湘 t840u",
+      "effect": "decisions.json updated; follow-up tasks may be created",
+      "choice_text": "检查省心助手现有目录、命名与重复；形成统一命名建议与待入库正文；不擅自正式写入。",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "decision_recorded",
+      "decision_id": "DEC-WB",
+      "choice": "A",
+      "by": "阿湘 t840u",
+      "effect": "decisions.json updated; follow-up tasks may be created",
+      "choice_text": "继续在盒子上增量迭代 V1.2；正式看板暂不合入。",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "decision_recorded",
+      "decision_id": "DEC-T49",
+      "choice": "A",
+      "by": "阿湘 t840u",
+      "effect": "decisions.json updated; follow-up tasks may be created",
+      "choice_text": "维持现有生产负责人；等待 S01 成片路径及质检；不重复派单、不自行生成、不发布。",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "complete",
+      "task_id": "WB-SX-NAMING-20261207",
+      "evidence": "[内部路径已隐藏]",
+      "sha256": "[校验值已隐藏]",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "complete",
+      "task_id": "WB-CINDY-VERIFY-20261207",
+      "evidence": "[内部路径已隐藏]",
+      "effect": "status=待质检",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "complete",
+      "task_id": "WB-T44-SHARELIB-20261207",
+      "evidence": "[内部路径已隐藏]",
+      "sha256": "[校验值已隐藏]",
+      "ts": "2026-12-07 19:48:14 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "approve",
+      "task_id": "WB-LOOP-DEMO-20261207-01",
+      "decision_id": "DEC-WB",
+      "choice": "A",
+      "executor": "丰匠总调度｜云端协同（盒子执行器）",
+      "auth_scope": "盒子只读核验+evidence写入；禁付费/发布/装插件/写正式库",
+      "effect": "persisted_task_pending_claim",
+      "dedupe_key": "0cc8bad5d7af9294",
+      "ts": "2026-12-07 19:48:18 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "claim",
+      "task_id": "WB-LOOP-DEMO-20261207-01",
+      "by": "丰匠总调度｜云端协同（盒子执行器）",
+      "effect": "status=已派单",
+      "ts": "2026-12-07 19:48:18 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "start",
+      "task_id": "WB-LOOP-DEMO-20261207-01",
+      "effect": "status=执行中",
+      "ts": "2026-12-07 19:48:18 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "complete",
+      "task_id": "WB-LOOP-DEMO-20261207-01",
+      "evidence": "[内部路径已隐藏]",
+      "sha256": "[校验值已隐藏]",
+      "effect": "status=已完成",
+      "ts": "2026-12-07 19:48:18 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "progress",
+      "task_id": "FJOS-WB-V1.2-20261207",
+      "effect": "status=待质检",
+      "ts": "2026-12-07 19:49:58 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "approve",
+      "task_id": "WB-LOOP-DUP-TEST",
+      "decision_id": "DEC-WB",
+      "choice": "A",
+      "executor": "x",
+      "auth_scope": "盒子只读核验+evidence写入；禁付费/发布/装插件/写正式库",
+      "effect": "persisted_task_pending_claim",
+      "dedupe_key": "0cc8bad5d7af9294",
+      "ts": "2026-12-07 19:49:58 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "approve",
+      "task_id": "WB-DEDUP-ACTIVE",
+      "decision_id": null,
+      "choice": null,
+      "executor": "盒子",
+      "auth_scope": "只读探针",
+      "effect": "persisted_task_pending_claim",
+      "dedupe_key": "3dd5ed06ff18c587",
+      "ts": "2026-12-07 19:50:11 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "type": "cleanup",
+      "effect": "removed probe tasks",
+      "ids": [
+        "WB-DEDUP-ACTIVE",
+        "WB-DEDUP-ACTIVE-2",
+        "WB-LOOP-DUP-TEST"
+      ],
+      "ts": "2026-12-07 19:50:16 Asia/Shanghai (UTC+8)"
+    },
+    {
+      "ts": "2026-12-07T14:03:12.965Z",
+      "intent": "queue-hint",
+      "task_id": "WB-LOOP-DEMO-20261207-01",
+      "effect": "simulation_only",
+      "note": "预览页不提供真实领取命令"
+    }
+  ]
+}
