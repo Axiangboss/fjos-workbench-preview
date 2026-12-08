@@ -1,6 +1,7 @@
-V1.3 脱敏预览（素材运营中心增量）
-page_updated: 2026-12-08 20:00:00 Asia/Shanghai (UTC+8)
-data_snapshot: 2026-12-08 19:48:00 Asia/Shanghai (UTC+8)
-snapshot_id: materials-snapshot-20261208-1948
+V1.4 脱敏预览（素材运营中心·真实统计增量）
+page_updated: 2026-12-08 22:50:00 Asia/Shanghai (UTC+8)
+data_snapshot: 2026-12-08 22:29:41 Asia/Shanghai (UTC+8)
+snapshot_id: materials-t1089u-20261208-2235
 payload_ct_sha256: 137ba84b4ac48e0f147f4e4c9e904dfe119c3ab6b419b8dce6e84a40994af6da
+layout: 素材运营中心设计稿与工作台 V0.2 原型，仅版式；数量来自本快照
 gate: existing PBKDF2-SHA256 / AES-256-GCM ciphertext kept; module is inserted after local decrypt
