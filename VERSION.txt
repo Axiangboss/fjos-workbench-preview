@@ -1,6 +1,10 @@
-V1.3 脱敏预览（素材运营中心增量）
-page_updated: 2026-12-08 20:00:00 Asia/Shanghai (UTC+8)
-data_snapshot: 2026-12-08 19:48:00 Asia/Shanghai (UTC+8)
-snapshot_id: materials-snapshot-20261208-1948
+V1.4 脱敏预览（素材运营中心·真实统计增量）
+page_updated: 2026-12-08 22:50:00 Asia/Shanghai (UTC+8)
+data_snapshot: 2026-12-08 22:29:41 Asia/Shanghai (UTC+8)
+snapshot_id: materials-t1089u-20261208-2235
 payload_ct_sha256: 137ba84b4ac48e0f147f4e4c9e904dfe119c3ab6b419b8dce6e84a40994af6da
-gate: existing PBKDF2-SHA256 / AES-256-GCM ciphertext kept; module is inserted after local decrypt
+visual_layer: A+B cockpit navy #17283B / cream #F4F1E9 / olive #879078
+visual_updated: 2026-12-09 22:40:00 Asia/Shanghai (UTC+8)
+order: after decrypt, materials layer FJOS_UPGRADE_V13 then visual layer FJOS_VISUAL_AB
+gate: existing PBKDF2-SHA256 / AES-256-GCM ciphertext kept
+live_entry: https://axiangboss.github.io/fjos-workbench-preview/ serves main; this file is the branch preview shell
