@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var VISUAL_PAGE_UPDATED = "2026-12-09 21:10:00";
+  var VISUAL_PAGE_UPDATED = "2026-12-09 22:40:00";
   var NOT_CONNECTED = "尚未接通：此预览不会派单、不会写正式库、不会恢复断点，也不会把任务标成已验收。";
 
   var MODULES = [
@@ -19,7 +19,7 @@
     { test: /设备与网络/, label: "静态展示", note: "设备表是较早快照。共享盘自动同步尚未接通。" },
     { test: /成果复盘/, label: "静态展示", note: "交付清单是快照，不是今日新成果。" },
     { test: /系统设置/, label: "静态展示", note: "边界说明，没有设置表单。" },
-    { test: /素材运营中心/, label: "真实数据", note: "计数来自 2026-12-08 19:48:00 零快照，不是持续同步。" }
+    { test: /素材运营中心/, label: "真实数据", note: "计数来自素材快照。空值写无法确认。中转赋号是旁证/过期，不是实时收件箱。" }
   ];
 
   var STYLE = [
@@ -96,8 +96,12 @@
   }
 
   function textOf(value) {
-    if (value == null || value === "") return "尚无";
+    if (value === null || value === undefined || value === "") return "无法确认";
     return String(value);
+  }
+
+  function mapOf(value) {
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   }
 
   function labelText(node) {
@@ -217,22 +221,27 @@
 
   function cockpit(doc, materials) {
     materials = materials || {};
-    var counts = materials.counts || {};
-    var classified = counts.classified || {};
-    var receive = field(materials, "last_transfer_receive_time");
-    var automation = field(materials, "automation");
-    var night = field(materials, "last_successful_night_run");
-    var cost = field(materials, "resource_cost");
+    var counts = mapOf(materials.counts);
+    var formal = mapOf(materials.formal_r00);
+    var phone = mapOf(materials.phone_inbox);
+    var ext = mapOf(phone.by_ext);
+    var transfer = mapOf(materials["transfer_inbox_旁证"]);
+    var health = mapOf(materials.sync_health);
+    var transferHealth = mapOf(health.transfer_inbox);
+    var processHealth = mapOf(health.process_zone);
+    var formalHealth = mapOf(health.formal_r00);
+    var dedupe = mapOf(materials.dedupe);
     var humans = materials.need_human || [];
     var blockers = materials.blockers || [];
     var locks = materials.locks || {};
+    var legacy = field(materials, "last_transfer_receive_time");
 
     var rootNode = el(doc, "section");
     rootNode.id = "fjos-cockpit";
     var head = el(doc, "header", "fjos-cockpit-head");
     head.appendChild(el(doc, "p", "fjos-kicker", "经营驾驶舱"));
     head.appendChild(el(doc, "h2", null, "先看要你拍板的事"));
-    head.appendChild(el(doc, "p", "fjos-lead", "A+B 视觉层 · " + VISUAL_PAGE_UPDATED + "（北京时间，UTC+8）。只改呈现。不改原任务，不派单，不写正式库。素材数据仍是 " + textOf(materials.snapshot_time) + "。"));
+    head.appendChild(el(doc, "p", "fjos-lead", "A+B 视觉层 · " + VISUAL_PAGE_UPDATED + "（北京时间，UTC+8）。素材快照 " + textOf(materials.snapshot_time) + "。空值写无法确认。中转数字是旁证/过期，不是实时收件箱。"));
     var legend = el(doc, "div", "fjos-legend");
     ["真实数据", "静态展示", "模拟功能", "尚未接通"].forEach(function (kind) { legend.appendChild(badge(doc, kind)); });
     legend.appendChild(el(doc, "span", null, "每个模块只用其中一类。本层不写「已完成」。"));
@@ -259,8 +268,8 @@
     grid.appendChild(todo);
 
     var ai = block(doc, "AI 自动执行中心", "真实数据", false);
-    ai.appendChild(el(doc, "p", null, "夜间批次：" + textOf(automation && automation.value)));
-    ai.appendChild(el(doc, "p", null, "最后一次成功运行：" + textOf(night && night.value)));
+    ai.appendChild(el(doc, "p", null, "处理区：" + (processHealth.status === "offline" ? "离线" : textOf(processHealth.status)) + "。共享盘这一侧本轮不可达。"));
+    ai.appendChild(el(doc, "p", null, "上次成功：" + (processHealth.last_success ? processHealth.last_success : "无上次成功时间")));
     ai.appendChild(el(doc, "p", "fjos-quiet", "一键下一步、AI 自动接续都尚未接通。点下去只会留下这句说明。"));
     var aiActions = el(doc, "div", "fjos-actions");
     aiActions.appendChild(actionButton(doc, "一键下一步", "next", NOT_CONNECTED));
@@ -277,7 +286,10 @@
       lockList.appendChild(el(doc, "li", null, line));
     });
     if ((locks.items || []).length) health.appendChild(lockList);
-    health.appendChild(el(doc, "p", "fjos-quiet", "设备在线和共享盘不在本层重测，见原「设备与网络」，那里是静态展示。"));
+    health.appendChild(el(doc, "p", null, "共享盘中转：" + textOf(transferHealth.status) + " · " + textOf(transferHealth.freshness) + "。上次成功：" + (transferHealth.last_success ? transferHealth.last_success : "无上次成功时间") + "。"));
+    if (transferHealth.reason) health.appendChild(el(doc, "p", "fjos-quiet", transferHealth.reason));
+    health.appendChild(el(doc, "p", null, "正式 R00：" + textOf(formalHealth.status) + " · 上次成功 " + textOf(formalHealth.last_success) + "。"));
+    health.appendChild(el(doc, "p", "fjos-quiet", "原「设备与网络」仍是静态展示，本层不把它重测成在线。"));
     grid.appendChild(health);
 
     var progress = block(doc, "项目进度", "静态展示", false);
@@ -287,25 +299,25 @@
 
     var schedule = block(doc, "今日工作日程", "尚未接通", false);
     schedule.appendChild(el(doc, "p", null, "日程与计划没有独立日历权威源。这里不排假日程。"));
-    schedule.appendChild(el(doc, "p", "fjos-quiet", "已核实时间只作参照：素材快照 " + textOf(materials.snapshot_time) + "；最后接收 " + textOf(receive && receive.value) + "。"));
+    schedule.appendChild(el(doc, "p", "fjos-quiet", "素材快照时间 " + textOf(materials.snapshot_time) + " 只作参照。中转证据时间不是今日日程。"));
     schedule.appendChild(jumpButton(doc, "打开原日程与计划", "日程与计划"));
     grid.appendChild(schedule);
 
     var results = block(doc, "经营数据及成果", "真实数据", true);
-    results.appendChild(el(doc, "p", "fjos-quiet", "只列素材零快照里的核实计数，不做图表。"));
+    results.appendChild(el(doc, "p", "fjos-quiet", "只列这份素材快照里的核实计数，不做图表。空值写无法确认，不用 0 顶上。"));
     var dl = el(doc, "div", "fjos-dl");
+    dl.appendChild(countCell(doc, "正式 R00 卡片", formal.card_count != null ? formal.card_count : counts.formal_r00_cards));
+    dl.appendChild(countCell(doc, "正式分类", formal.category_count != null ? formal.category_count : counts.formal_categories));
+    dl.appendChild(countCell(doc, "手机收件箱", phone.file_total != null ? phone.file_total : counts.phone_inbox_files));
+    dl.appendChild(countCell(doc, "中转赋号·旁证/过期", transfer.production_assigned != null ? transfer.production_assigned : counts["transfer_assigned_旁证"]));
+    dl.appendChild(countCell(doc, "待处理实读", counts.pending_process_live));
+    dl.appendChild(countCell(doc, "当日新增实读", counts.today_new_r00_in_live));
     dl.appendChild(countCell(doc, "管家整理", counts.butler_organized));
-    dl.appendChild(countCell(doc, "当日 R00-IN", counts.today_new_r00_in));
-    dl.appendChild(countCell(doc, "待同步", counts.pending_sync));
-    dl.appendChild(countCell(doc, "待处理", counts.pending_process));
-    var gradeText = ["S", "A", "B", "C"].map(function (grade) {
-      return classified[grade] == null ? "尚无" : String(classified[grade]);
-    }).join("/");
-    dl.appendChild(countCell(doc, "S/A/B/C", gradeText));
-    dl.appendChild(countCell(doc, "已分配任务", counts.tasks_assigned));
-    dl.appendChild(countCell(doc, "已完成作品", counts.outputs_completed));
-    dl.appendChild(countCell(doc, "资源及积分", cost && cost.value));
     results.appendChild(dl);
+    results.appendChild(el(doc, "p", null, "收件箱分项：md " + textOf(ext.md) + " / png " + textOf(ext.png) + " / jpg " + textOf(ext.jpg) + "。不得计已整理。最新 " + textOf(phone.latest_mtime) + "。"));
+    results.appendChild(el(doc, "p", null, "中转赋号标为旁证/过期。证据时间 " + textOf(transfer.evidence_time || (legacy && legacy.value)) + "。共享盘离线，不能当成实时收件箱。"));
+    results.appendChild(el(doc, "p", null, "排重：" + textOf(dedupe.status) + "。原始段子、改编、已生成视频：未知。"));
+    if (!(dedupe.links || []).length) results.appendChild(el(doc, "p", "fjos-quiet", dedupe.note || "关联表未齐，不编造。"));
     results.appendChild(el(doc, "p", "fjos-quiet", "成果复盘页仍是静态快照，本层不把它改写成今日成果。"));
     results.appendChild(jumpButton(doc, "打开原成果复盘", "成果复盘"));
     grid.appendChild(results);
@@ -321,8 +333,9 @@
     grid.appendChild(alerts);
 
     var evidence = block(doc, "多 AI 交接及执行证据", "静态展示", true);
-    evidence.appendChild(el(doc, "p", null, "最后接收：" + textOf(receive && receive.value)));
-    evidence.appendChild(el(doc, "p", null, "最后一次成功运行：" + textOf(night && night.value)));
+    evidence.appendChild(el(doc, "p", null, "正式 R00 上次成功：" + textOf(formalHealth.last_success)));
+    evidence.appendChild(el(doc, "p", null, "中转旁证时间：" + textOf(transfer.evidence_time) + " · 旁证/过期，不是新的执行回执。"));
+    evidence.appendChild(el(doc, "p", null, "处理区上次成功：" + (processHealth.last_success ? processHealth.last_success : "无上次成功时间")));
     blockers.forEach(function (blocker) {
       if (blocker.evidence_time) evidence.appendChild(el(doc, "p", null, blocker.summary + " · " + blocker.evidence_time));
     });
